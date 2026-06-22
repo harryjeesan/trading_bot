@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Trading Bot — Dashboard</title>
+  <meta name="description" content="AI-powered stock trading automation dashboard. Set your rules, let Claude handle the trades."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+  <!-- Background orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="layout">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <div>
+          <div class="logo-title">TradePilot</div>
+          <div class="logo-sub">AI Trading Bot</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="#settings" class="nav-item active" id="nav-settings">⚙️ Settings</a>
+        <a href="#logs"     class="nav-item"         id="nav-logs">📋 Live Logs</a>
+        <a href="#status"   class="nav-item"         id="nav-status">📊 Status</a>
+      </nav>
+
+      <!-- Bot status pill -->
+      <div class="bot-status" id="bot-status-pill">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-label">Bot Offline</span>
+      </div>
+    </aside>
+
+    <!-- ── MAIN CONTENT ── -->
+    <main class="main">
+
+      <!-- Header -->
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Trading Dashboard</h1>
+          <p class="page-sub">Configure your rules. The AI handles the rest.</p>
+        </div>
+        <div class="header-time" id="clock"></div>
+      </header>
+
+      <!-- ── SETTINGS SECTION ── -->
+      <section class="section" id="section-settings">
+        <h2 class="section-title">⚙️ Bot Settings</h2>
+
+        <form id="settings-form">
+          <div class="card-grid">
+
+            <!-- AI Config Card -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-icon">🤖</span>
+                <span class="card-label">AI Configuration</span>
+              </div>
+              <div class="form-group">
+                <label for="ai-provider">AI Provider</label>
+                <select id="ai-provider" name="ai_provider">
+                  <option value="gemini">Gemini (Free / Testing)</option>
+                  <option value="claude">Claude (Production)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="api-key">API Key</label>
+                <input type="password" id="api-key" name="api_key" placeholder="Paste your API key here…"/>
+              </div>
+            </div>
+
+            <!-- Price Rules Card -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-icon">💰</span>
+                <span class="card-label">Price Rules</span>
+              </div>
+              <div class="form-group">
+                <label for="max-buy">Max Buy Price ($)</label>
+                <input type="number" id="max-buy" name="max_buy_price" placeholder="e.g. 150.00" step="0.01" min="0"/>
+                <span class="hint">AI will not buy above this price.</span>
+              </div>
+              <div class="form-group">
+                <label for="min-sell">Min Sell Price ($)</label>
+                <input type="number" id="min-sell" name="min_sell_price" placeholder="e.g. 160.00" step="0.01" min="0"/>
+                <span class="hint">AI will not sell below this price.</span>
+              </div>
+              <div class="form-group">
+                <label for="quantity">Trade Quantity (shares)</label>
+                <input type="number" id="quantity" name="quantity" placeholder="e.g. 10" min="1" value="10"/>
+              </div>
+            </div>
+
+            <!-- AI Mode Card -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-icon">🧠</span>
+                <span class="card-label">AI Validation Mode</span>
+              </div>
+              <p class="card-desc">The AI <strong>always</strong> validates every trade — even when manual price rules are set. Your rules are the first check. AI wisdom is the second.</p>
+              <div class="toggle-row" id="ai-mode-row">
+                <div>
+                  <div class="toggle-title">AI Co-Pilot</div>
+                  <div class="toggle-desc">AI enforces your rules + applies its own market judgment</div>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" id="ai-copilot" name="ai_copilot" checked/>
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-title">📰 News Analysis</div>
+                  <div class="toggle-desc">Include top 3 stock headlines in AI prompt (requires Alpha Vantage key)</div>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" id="news-module" name="news_module"/>
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Broker Config Card -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-icon">🏦</span>
+                <span class="card-label">Broker (Alpaca)</span>
+              </div>
+              <div class="form-group">
+                <label for="alpaca-key">Alpaca API Key</label>
+                <input type="password" id="alpaca-key" name="alpaca_key" placeholder="Alpaca API key…"/>
+              </div>
+              <div class="form-group">
+                <label for="alpaca-secret">Alpaca Secret Key</label>
+                <input type="password" id="alpaca-secret" name="alpaca_secret" placeholder="Alpaca secret key…"/>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-title">Paper Trading Mode</div>
+                  <div class="toggle-desc">ON = fake money (safe). OFF = real money!</div>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" id="paper-mode" name="paper_mode" checked/>
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="paper-warning" id="paper-warning" style="display:none">
+                ⚠️ <strong>Live trading enabled.</strong> Real money will be used!
+              </div>
+            </div>
+
+          </div><!-- /card-grid -->
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="save-btn">
+              <span id="save-label">Save Settings</span>
+              <span id="save-spinner" class="spinner" style="display:none"></span>
+            </button>
+            <div class="save-feedback" id="save-feedback"></div>
+          </div>
+        </form>
+
+      </section>
+
+      <!-- ── LIVE LOGS SECTION ── -->
+      <section class="section" id="section-logs">
+        <div class="logs-header">
+          <h2 class="section-title">📋 Live Trade Log</h2>
+          <button class="btn-ghost" id="clear-logs-btn">Clear</button>
+        </div>
+        <div class="terminal" id="log-terminal">
+          <div class="terminal-placeholder">Waiting for TradingView signals…</div>
+        </div>
+      </section>
+
+      <!-- ── STATUS SECTION ── -->
+      <section class="section" id="section-status">
+        <h2 class="section-title">📊 Session Stats</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-signals">0</div>
+            <div class="stat-label">Signals Received</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value green" id="stat-executed">0</div>
+            <div class="stat-label">Trades Executed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value yellow" id="stat-held">0</div>
+            <div class="stat-label">Trades Held</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value red" id="stat-rejected">0</div>
+            <div class="stat-label">Trades Rejected</div>
+          </div>
+        </div>
+        <div class="webhook-url-box">
+          <div class="webhook-label">Your TradingView Webhook URL</div>
+          <div class="webhook-url-row">
+            <code id="webhook-url">http://localhost:5000/webhook</code>
+            <button class="btn-copy" id="copy-webhook-btn" onclick="copyWebhook()">Copy</button>
+          </div>
+          <div class="hint">Paste this URL into your TradingView alert's "Webhook URL" field.</div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
