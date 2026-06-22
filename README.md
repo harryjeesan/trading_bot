@@ -1,4 +1,6 @@
-﻿# TradePilot — AI Stock Trading Bot
+﻿> [!NOTE]
+> This project was developed as part of an Upwork contract.
+# TradePilot — AI Stock Trading Bot
 
 An automated stock trading bot that receives buy/sell alerts from TradingView via webhooks, passes them through customizable pricing rules and optional AI judgment (Gemini/Claude), and executes the orders on Alpaca. It includes a premium real-time dashboard UI for configuration and log monitoring.
 
@@ -55,3 +57,4 @@ In a separate terminal, test the system using the interactive CLI simulator:
 ```bash
 python test_signal.py
 ```
+
